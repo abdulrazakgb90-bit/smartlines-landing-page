@@ -1,0 +1,6 @@
+<?php
+
+namespace App\Policies;
+
+/** Editors and admins (PRD section 3). */
+class PostPolicy extends ContentPolicy {}
