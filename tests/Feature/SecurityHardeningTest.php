@@ -14,52 +14,14 @@ use App\Models\Work;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Facades\DB;
 
-// ---------------------------------------------------------------- two-factor for the admin panel
+// ---------------------------------------------------------------- two-factor is optional
 
-it('sends an admin without confirmed two-factor to the security page', function (string $role) {
-    $user = User::factory()->{$role}()->withoutTwoFactor()->create();
+it('does not force two-factor on admins or editors', function (string $role) {
+    $user = User::factory()->{$role}()->create();
 
-    $this->actingAs($user)->get('/admin')->assertRedirect(route('security.edit'));
-    $this->actingAs($user)->get('/admin/media')->assertRedirect(route('security.edit'));
-    $this->actingAs($user)->get('/dashboard')->assertRedirect('/admin');
+    $this->actingAs($user)->get('/admin')->assertOk();
+    $this->actingAs($user)->get('/admin/media')->assertOk();
 })->with(['admin', 'editor']);
-
-it('answers JSON admin requests from an account without two-factor with 403', function () {
-    $user = User::factory()->editor()->withoutTwoFactor()->create();
-
-    $this->actingAs($user)->getJson('/admin/media/picker')->assertForbidden();
-});
-
-it('refuses writes too, not only page views, until two-factor is confirmed', function () {
-    $user = User::factory()->admin()->withoutTwoFactor()->create();
-    $other = User::factory()->admin()->create();
-
-    $this->actingAs($user)->post('/admin/users', ['name' => 'x', 'email' => 'x@y.test', 'role' => 'admin'])->assertRedirect(route('security.edit'));
-    $this->actingAs($user)->delete("/admin/users/{$other->id}")->assertRedirect(route('security.edit'));
-    expect(User::count())->toBe(2);
-});
-
-it('lets an account with confirmed two-factor in, and keeps account settings reachable without it', function () {
-    $this->actingAs(User::factory()->admin()->create())->get('/admin')->assertOk();
-
-    // The security page is where people set 2FA up, so it must not itself demand 2FA (no redirect loop).
-    $user = User::factory()->admin()->withoutTwoFactor()->create();
-    $response = $this->actingAs($user)->get('/settings/security');
-
-    expect($response->headers->get('Location'))->not->toContain('/admin');
-});
-
-it('does not ask visitors for two-factor on the public site', function () {
-    $this->seed(DatabaseSeeder::class);
-
-    $this->get('/')->assertOk();
-});
-
-it('can be switched off for local development only through config', function () {
-    config(['site.require_two_factor' => false]);
-
-    $this->actingAs(User::factory()->admin()->withoutTwoFactor()->create())->get('/admin')->assertOk();
-});
 
 // ---------------------------------------------------------------- security headers
 

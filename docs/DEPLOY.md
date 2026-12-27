@@ -71,7 +71,6 @@ MAIL_PASSWORD=...
 MAIL_FROM_ADDRESS="no-reply@your-domain"   # not info@example.com
 MAIL_FROM_NAME="${APP_NAME}"
 
-ADMIN_REQUIRE_2FA=true        # the default. Never set false in production
 INERTIA_SSR_ENABLED=true
 INERTIA_SSR_URL=http://127.0.0.1:13714
 VITE_APP_NAME="${APP_NAME}"
@@ -119,7 +118,7 @@ chmod -R ug+rwX storage bootstrap/cache
 ```
 
 ### 3.5 First login
-Open `https://your-domain/login`, sign in with the admin you created. The panel stays closed until you **set up two-factor authentication** (you are redirected to Settings → Security). Scan the QR code, confirm the code, **store the recovery codes somewhere safe**. Do the same for every other user; they cannot open `/admin` without it.
+Open `https://your-domain/login`, sign in with the admin you created. Two-factor authentication is optional. It is recommended for admins: Settings → Security, scan the QR code, confirm the code and **store the recovery codes somewhere safe**.
 
 Then continue with sections 4 to 7 and the checklist in section 11.
 
@@ -359,6 +358,6 @@ Also search page content (blocks are JSON): `SELECT slug FROM pages WHERE publis
 - [ ] 301 redirects from any old site addresses (Admin → التحويلات)
 - [ ] Every admin and editor account has 2FA set up and recovery codes stored
 - [ ] The first admin's password is strong and not shared; delete any test users
-- [ ] `APP_DEBUG=false`, `APP_ENV=production`, `ADMIN_REQUIRE_2FA=true` confirmed on the server
+- [ ] `APP_DEBUG=false`, `APP_ENV=production` confirmed on the server
 - [ ] A restore test of the backup was done (section 9.4)
 - [ ] `robots.txt` allows indexing on the live domain (and a staging copy, if any, does not)

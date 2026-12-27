@@ -3,7 +3,6 @@
 /** Admin panel text. Shared with the Vue pages as the `admin` prop (see HandleInertiaRequests). */
 return [
     'saved' => 'تم الحفظ.',
-    'two_factor_required' => 'فعّل التحقق بخطوتين أولًا لتتمكن من فتح لوحة التحكم.',
     'deleted' => 'تم الحذف.',
     'save' => 'حفظ',
     'saving' => 'جارٍ الحفظ…',

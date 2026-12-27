@@ -31,12 +31,11 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 | Admin panel (PRD section 6)
 |--------------------------------------------------------------------------
-| Everyone in here must have confirmed two-factor authentication (RequireTwoFactor).
 | Every route carries a policy or gate through `->can(...)`, so typing a URL by hand
 | gets a 403 for anyone not allowed. tests/Feature/Admin/RoutePoliciesTest.php fails
 | if a route is added here without one.
 */
-Route::middleware(['auth', 'verified', 'two-factor.required'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', HomeController::class)->name('home')->can('access-admin');
 
     Route::prefix('leads')->name('leads.')->group(function () {
