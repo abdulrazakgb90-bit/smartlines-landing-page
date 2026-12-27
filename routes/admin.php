@@ -126,4 +126,7 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     });
 
     Route::get('settings', SettingsController::class)->name('settings')->can('manage-settings');
+    Route::put('settings/contact', [SettingsController::class, 'updateContact'])->name('settings.contact.update')->can('manage-settings');
+    Route::post('settings/icon', [SettingsController::class, 'updateIcon'])->name('settings.icon.update')->can('manage-identity');
+    Route::delete('settings/icon', [SettingsController::class, 'destroyIcon'])->name('settings.icon.destroy')->can('manage-identity');
 });

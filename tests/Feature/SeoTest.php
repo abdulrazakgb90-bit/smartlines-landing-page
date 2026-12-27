@@ -1,13 +1,17 @@
 <?php
 
 use App\Enums\PostStatus;
+use App\Models\Media;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Product;
 use App\Models\Redirect;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\SiteIcon;
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
@@ -294,4 +298,35 @@ it('saves the defaults and the robots rules', function () {
         ->and(Setting::get('seo', 'robots_disallow'))->toBe(['/private', '/tmp']);
 
     $this->get('/about')->assertInertia(fn (Assert $p) => $p->where('seo.twitter.site', '@smartlines'));
+});
+
+// ---------------------------------------------------------------- link previews (WhatsApp, Telegram, X)
+
+it('always gives a shared link a picture and a description, even with no SEO image set', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect($html)
+        ->toContain('property="og:image" content="'.rtrim(config('app.url'), '/').'/icons/share-default.png"')
+        ->toContain('property="og:image:width" content="1200"')
+        ->toContain('property="og:image:height" content="630"')
+        ->toContain('property="og:description"')
+        ->toContain('name="twitter:card" content="summary_large_image"');
+    expect(public_path('icons/share-default.png'))->toBeFile();
+});
+
+it('shares the uploaded site icon when there is no other picture', function () {
+    Storage::fake('public');
+    $this->actingAs(User::factory()->admin()->create())
+        ->post('/admin/settings/icon', ['icon' => UploadedFile::fake()->image('a.png', 400, 400)]);
+    auth()->logout();
+
+    $this->get('/')->assertSee(SiteIcon::url(512), false)->assertSee('name="twitter:card" content="summary"', false);
+});
+
+it('uses a mid-size picture of the page image so the preview stays light', function () {
+    $media = Media::create(['disk' => 'public', 'path' => 'm/1600.webp', 'filename' => 'x', 'mime_type' => 'image/webp', 'width' => 1600, 'height' => 800, 'alt' => 'x',
+        'variants' => [['width' => 320, 'height' => 160, 'path' => 'm/320.webp', 'size' => 1], ['width' => 1024, 'height' => 512, 'path' => 'm/1024.webp', 'size' => 1], ['width' => 1600, 'height' => 800, 'path' => 'm/1600.webp', 'size' => 1]]]);
+    Setting::put('seo', 'default_og_image_id', $media->id);
+
+    $this->get('/')->assertSee('m/1024.webp', false)->assertSee('property="og:image:width" content="1024"', false)->assertDontSee('m/1600.webp', false);
 });

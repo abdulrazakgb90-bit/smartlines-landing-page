@@ -39,7 +39,8 @@ class PageSeo
         $title = $seo?->title ?: $fallbackTitle.$separator.$brand;
         $description = self::clip($seo?->description ?: ($extra['description'] ?? null) ?: self::defaultDescription());
         $canonical = $seo?->canonical_url ?: self::url($path, $extra['query'] ?? []);
-        $image = self::imageUrl($seo?->ogImage ?? $extra['image'] ?? null ?: self::defaultImage());
+        $picked = self::pickImage($seo?->ogImage ?? $extra['image'] ?? null ?: self::defaultImage());
+        $image = $picked['url'];
 
         $ogTitle = $seo?->og_title ?: $title;
         $ogDescription = self::clip($seo?->og_description ?: $description);
@@ -69,11 +70,13 @@ class PageSeo
                 'description' => $ogDescription,
                 'url' => $canonical,
                 'image' => $image,
+                'image:width' => $picked['width'],
+                'image:height' => $picked['height'],
                 'site_name' => $brand,
                 'locale' => 'ar_SA',
             ]),
             'twitter' => array_filter([
-                'card' => $image ? 'summary_large_image' : 'summary',
+                'card' => $picked['large'] ? 'summary_large_image' : 'summary',
                 'title' => $ogTitle,
                 'description' => $ogDescription,
                 'image' => $image,
@@ -121,15 +124,38 @@ class PageSeo
         return $handle !== '' ? '@'.ltrim($handle, '@') : null;
     }
 
-    private static function imageUrl(?Media $media): ?string
+    /**
+     * The picture shown when the page is shared (WhatsApp, Telegram, X, Facebook). Never empty:
+     * the page's own image, then the default share image from the SEO settings, then the site
+     * icon the admins uploaded, then the SmartLines card that ships in public/icons.
+     *
+     * @return array{url: string, width: int|null, height: int|null, large: bool}
+     */
+    private static function pickImage(?Media $media): array
     {
-        if (! $media) {
-            return null;
+        if ($media) {
+            // About 1000 px wide is enough for a preview and keeps the file small: WhatsApp skips heavy images.
+            $variant = collect($media->variants ?? [])->sortBy('width')->first(fn (array $v) => $v['width'] >= 1000)
+                ?? collect($media->variants ?? [])->sortBy('width')->last();
+
+            return [
+                'url' => self::absolute(Storage::disk($media->disk)->url($variant['path'] ?? $media->path)),
+                'width' => $variant['width'] ?? $media->width,
+                'height' => $variant['height'] ?? $media->height,
+                'large' => true,
+            ];
         }
 
-        $url = Storage::disk($media->disk)->url($media->path);
+        if (SiteIcon::isCustom()) {
+            return ['url' => self::absolute(SiteIcon::url(512)), 'width' => 512, 'height' => 512, 'large' => false];
+        }
 
-        return str_starts_with($url, 'http') ? $url : rtrim((string) config('app.url'), '/').$url;
+        return ['url' => self::absolute('/icons/share-default.png'), 'width' => 1200, 'height' => 630, 'large' => true];
+    }
+
+    private static function absolute(string $url): string
+    {
+        return str_starts_with($url, 'http') ? $url : rtrim((string) config('app.url'), '/').'/'.ltrim($url, '/');
     }
 
     private static function clip(?string $text): ?string

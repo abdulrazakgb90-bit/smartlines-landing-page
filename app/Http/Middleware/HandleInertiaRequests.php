@@ -6,6 +6,7 @@ use App\Models\Lead;
 use App\Models\Product;
 use App\Models\Service;
 use App\Models\User;
+use App\Support\SiteIcon;
 use App\Support\SiteSettings;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -44,6 +45,8 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'site' => fn () => SiteSettings::forFrontend(),
+            // The logo in the admin panel and the sign-in screens: the uploaded site icon, or the default.
+            'siteIcon' => fn () => SiteIcon::url(192),
             'auth' => [
                 'user' => $request->user(),
                 // Only decides which menu items to show. The server enforces every one of these on its own.

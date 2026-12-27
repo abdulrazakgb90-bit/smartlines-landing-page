@@ -53,6 +53,7 @@ return [
     'custom' => [],
 
     'attributes' => [
+        'icon' => 'أيقونة الموقع',
         'from_path' => 'المسار القديم',
         'to_path' => 'المسار الجديد',
         'status_code' => 'نوع التحويل',

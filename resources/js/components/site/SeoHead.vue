@@ -18,7 +18,7 @@ defineProps<{ seo: PageSeo }>();
             v-for="(value, key) in seo.og"
             :key="`og-${key}`"
             :property="`og:${key}`"
-            :content="value"
+            :content="String(value)"
         />
         <meta
             v-for="(value, key) in seo.twitter"

@@ -20,6 +20,7 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             site: SiteSettings;
+            siteIcon: string;
             auth: Auth;
             admin: Record<string, unknown> | null;
             sidebarOpen: boolean;

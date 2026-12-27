@@ -6,6 +6,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
+use App\Support\SiteIcon;
 use Illuminate\Support\Facades\Route;
 
 // Public site (PRD section 4). Pages are lists of published blocks.
@@ -20,6 +21,9 @@ Route::post('/contact', [ContactController::class, 'store'])->middleware('thrott
 Route::get('/products/{slug}', [ProductController::class, 'show'])->name('products.show');
 Route::get('/articles', [ArticleController::class, 'index'])->name('articles.index');
 Route::get('/articles/{slug}', [ArticleController::class, 'show'])->name('articles.show');
+
+// Crawlers and old browsers ask for this fixed address; send them to the current site icon.
+Route::get('/favicon.ico', fn () => redirect(SiteIcon::url(32)))->name('favicon');
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/robots.txt', RobotsController::class)->name('robots');

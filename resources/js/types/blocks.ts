@@ -160,7 +160,7 @@ export type PageSeo = {
     description: string | null;
     canonical: string | null;
     no_index: boolean;
-    og: Record<string, string>;
+    og: Record<string, string | number>;
     twitter: Record<string, string>;
     json_ld: Record<string, unknown>[];
 };

@@ -300,6 +300,7 @@ Keep a current copy of `.env` in the password manager. Without `APP_KEY` the 2FA
 - [ ] Home, `/products`, `/articles`, `/contact` open in dark and light mode and on a phone
 - [ ] `curl -sI https://your-domain/` shows `Content-Security-Policy`, `X-Frame-Options`, `Strict-Transport-Security`
 - [ ] Browser console: no CSP errors
+- [ ] Link preview: `curl -s -A WhatsApp https://your-domain/ | grep -i 'og:'` shows `og:image` and `og:description` with the **real domain** (not `localhost`), and the `og:image` address opens in a browser. Then paste the link into a WhatsApp chat (WhatsApp caches previews: test with a fresh `?v=1` address)
 - [ ] `/sitemap.xml` and `/robots.txt` answer and use the real domain
 - [ ] Log in at `/login`, 2FA challenge appears, `/admin` opens
 - [ ] Upload a test image in Media, then delete it
@@ -313,23 +314,18 @@ Keep a current copy of `.env` in the password manager. Without `APP_KEY` the 2FA
 
 PRD section 10 lists content that is temporary and **must be replaced before launch**. Tick each item only after looking at the live site, not just the admin.
 
-> **Where to edit.** Pages, products, services, works, clients, articles, media and redirects have admin screens. The **Settings** screen (`/admin/settings`) is still only a placeholder in the code (`SettingsController`), so until that phase is built, the values stored in the `settings` table (WhatsApp, email, address, social links) are changed with Tinker. `Setting::put` clears the cache by itself:
-> ```bash
-> php artisan tinker
-> >>> App\Models\Setting::put('contact', 'whatsapp_number', '9665XXXXXXXX');
-> ```
-> Do **not** edit `database/seeders/data/reference.json` and re-seed a live site (section 3.3).
+> **Where to edit.** Contact details are edited in the admin: **الإعدادات** (`/admin/settings`, admins only) → "بيانات التواصل" (WhatsApp number, message and button text, footer email, the email that receives new leads, address lines, social links) and "أيقونة الموقع". Pages, products, services, works, clients, articles, media and redirects have their own admin screens. Do **not** edit `database/seeders/data/reference.json` and re-seed a live site (section 3.3).
 
 ### 11.1 Items
 
 | ✔ | Placeholder (PRD §10) | Current value | Where it lives | How to change | How to verify |
 |---|---|---|---|---|---|
-| ☐ | **WhatsApp number** | `966500000000` | `settings` → `contact.whatsapp_number` | Tinker, see above. Digits only, country code first, no `+` | Click the green button on the site: WhatsApp opens the right number. Also check `contact.whatsapp_message` and `whatsapp_label` wording |
-| ☐ | **Email** (shown in footer) | `info@example.com` | `settings` → `contact.email` | Tinker | Footer shows the real address and `mailto:` works |
-| ☐ | **Email that receives new leads** | `info@example.com` | `settings` → `contact.recipient_email` (not shown to visitors) | Tinker | Section 10 contact-form test: the email arrives. If this is empty or wrong, leads are saved but nobody is notified |
+| ☐ | **WhatsApp number** | `966500000000` | `settings` → `contact.whatsapp_number` | الإعدادات ← بيانات التواصل. Any common format is accepted (`+966 55 123 4567`, `0551234567`, Arabic digits) and stored as digits | Click the green button on the site: WhatsApp opens the right number. Also check `contact.whatsapp_message` and `whatsapp_label` wording |
+| ☐ | **Email** (shown in footer) | `info@example.com` | `settings` → `contact.email` | الإعدادات ← بيانات التواصل | Footer shows the real address and `mailto:` works |
+| ☐ | **Email that receives new leads** | `info@example.com` | `settings` → `contact.recipient_email` (not shown to visitors) | الإعدادات ← بيانات التواصل | Section 10 contact-form test: the email arrives. If this is empty or wrong, leads are saved but nobody is notified |
 | ☐ | **Sender address of system mail** | `info@example.com` | `.env` → `MAIL_FROM_ADDRESS` (then `config:cache`) | Edit `.env` | Test email is not marked as spam; the domain has SPF/DKIM set |
-| ☐ | **Company address** | `(اكتب عنوان الشركة هنا)` (literal "write the address here") | `settings` → `contact.address` (list of lines) | Tinker | Footer and contact page show a real address; the "write here" text is gone |
-| ☐ | **Social links** | all four are empty (`null`, rendered as `#`) | `settings` → `social.items[*].url` | Tinker, set `url` for each network, or remove the networks you do not use | Each icon opens the company's real profile in a new tab; none points to `#` |
+| ☐ | **Company address** | `(اكتب عنوان الشركة هنا)` (literal "write the address here") | `settings` → `contact.address` (list of lines) | الإعدادات ← بيانات التواصل | Footer and contact page show a real address; the "write here" text is gone |
+| ☐ | **Social links** | all four are empty (`null`, rendered as `#`) | `settings` → `social.items[*].url` | الإعدادات ← بيانات التواصل ← روابط التواصل. An empty field hides that network's link | Each icon opens the company's real profile in a new tab; none points to `#` |
 | ☐ | **Counts "+120 عميل" and "+40 مشروع"** | seeded sample numbers | The `stats` block of the home page (`clients.value`, `projects.value`) | Admin → الصفحات → الرئيسية → تحرير مرئي, edit, then **publish** | Home page "ماذا نقدم" section shows the real, approved figures. Use the "show hint" option only if it still says the numbers are illustrative |
 | ☐ | **Client logos** | seeded clients flagged `is_placeholder` with no real logo | Admin → العملاء | Upload each real logo in Media, attach it, untick "placeholder"; hide or delete the sample names | The marquee shows only real clients with logos, with permission to show them |
 | ☐ | **Work (portfolio) cards** | seeded works flagged `is_placeholder` | Admin → الأعمال | Replace titles, descriptions, images and links; hide or delete samples | `/works` has only real projects. Every "visit" link works |

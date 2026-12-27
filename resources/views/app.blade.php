@@ -49,9 +49,10 @@
         </style>
         @endif
 
-        <link rel="icon" href="/favicon.ico" sizes="any">
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        @php($siteIcons = \App\Support\SiteIcon::urls())
+        <link rel="icon" type="image/png" sizes="32x32" href="{{ $siteIcons[32] }}">
+        <link rel="icon" type="image/png" sizes="192x192" href="{{ $siteIcons[192] }}">
+        <link rel="apple-touch-icon" href="{{ $siteIcons[180] }}">
 
         @vite(['resources/css/app.css', 'resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])
         <x-inertia::head>
